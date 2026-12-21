@@ -29,25 +29,46 @@ group by
 order by 2 desc,3 desc
 
 Sual 4:satışlar mağaza daxilində (In-store) və paket (Takeaway) arasında necə bölünür? 
-select location as unvan,
-sum(total_spent) as umumi_gelir,
-count(transaction_id) as emeliyyat_sayi,
-round(avg(total_spent),2),
-ROUND(sum(total_spent*100.0/(SELECT sum(total_spent) from cafe_sales_clean)),1)
-from cafe_sales_clean
+select 
+	location as unvan,
+	sum(total_spent) as umumi_gelir,
+    count(*) as say,
+    round(sum(total_spent)*100/(select sum(total_spent) from cafe_sales),2) as pay_faizi
+from cafe_sales
 group by location
-order by sum(total_spent) DESC;
 
-Sual 5:kafenin gəlirini kim formalaşdırır: çoxlu sayda kiçik əməliyyatlar, 
---yoxsa az sayda böyük əməliyyatlar?
-select sum(total_spent) as umumi_gelir,
-count(transaction_id) as emeliyyat_sayi,
-round(avg(total_spent),2) AS orta_mebleg,
-round(sum(total_spent*100.0/(SELECT (sum(total_spent)) from cafe_sales_clean)),2) as pay_faizi,
+sual 5. Hansı aylarda gəlir aylıq gəlirlərin ortasından yuxarıdır?
+-- Üsul: CTE + subquery + CASE WHEN
+with yekun as(select 
+	substr(transaction_date,4,2) as ay,
+	sum(total_spent) as umumi_gelir
+from cafe_sales
+WHERE length(transaction_date) = 8
+group by 
+	substr(transaction_date,4,2))
+select ay,umumi_gelir,
 	CASE
-    when total_spent <=8 then 'asagi'
-    when total_spent <=15 then 'orta'
-    ELSE 'yuksek'
-   end as kateqoriya
-from cafe_sales_clean
-group by kateqoriya;
+    	when umumi_gelir>(select avg(umumi_gelir) from yekun) then 'yuxari'
+        else 'asagi'
+        end kateqoriya
+ from yekun
+6. Əməliyyatları məbləğinə görə qruplara bölün və hər qrupun
+-- sayını, gəlirini və ümumi gəlirdəki payını göstərin.
+-- Üsul: CTE + CASE WHEN + subquery
+with temiz as (SELECT CAST(REPLACE(NULLIF(total_spent, ''), ',', '.') AS REAL) AS mebleg
+    FROM cafe_sales),
+
+ yekun AS(select mebleg,
+	CASE
+    	when mebleg is null or mebleg='' then 'Namelum'
+    	when mebleg>7 then 'yuksek'
+        when mebleg>3 then 'orta'
+        ELSE 'asagi'
+        end kateqoriya
+from temiz)
+select kateqoriya,
+count(*) as say,
+sum (mebleg) as cem,
+round(sum(mebleg)*100/(select sum(mebleg) from yekun),2) as pay_faizi
+from yekun
+group by kateqoriya
