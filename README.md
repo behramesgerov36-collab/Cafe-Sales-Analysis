@@ -24,12 +24,16 @@ Kaggle-dan götürülmüş çirkli kafe satışları datasının Excel-də təmi
 
 | # | Sual | Əsas texnika |
 |---|---|---|
-| 1 | Məhsul üzrə gəlir | `GROUP BY`, `SUM`, `COUNT` |
-| 2 | Aylıq gəlir | `substr`, `WHERE ... IS NOT NULL` |
-| 3 | Ödəniş üsulu üzrə gəlir və pay | subquery |
-| 4 | Məkan üzrə müqayisə | `AVG`, `ROUND`, subquery |
-| 5 | Əməliyyatın məbləğ kateqoriyası | `CASE WHEN` |
+## SQL ilə cavablandırılan suallar
 
+| # | Sual | Əsas texnika |
+|---|------|--------------|
+| 1 | Hansı məhsul ən çox gəlir gətirir? | `GROUP BY`, `SUM`, `ORDER BY` |
+| 2 | Hansı ayda gəlir ən yüksək, hansında ən aşağıdır? | CTE, `substr`, `MIN`, `MAX`, subquery |
+| 3 | Ödəniş üsulları üzrə əməliyyat sayı və gəlir | `GROUP BY`, `COUNT`, `SUM`, `ORDER BY` |
+| 4 | In-store və Takeaway üzrə gəlir, say və pay | `GROUP BY`, `SUM`, `COUNT`, `ROUND`, subquery |
+| 5 | Hansı aylarda gəlir aylıq ortadan yuxarıdır? | CTE, `CASE WHEN`, `AVG`, subquery |
+| 6 | Məbləğ qrupları üzrə say, gəlir və pay | CTE, `CASE WHEN`, `CAST`, `REPLACE`, `NULLIF`, subquery |
 ## Əsas nəticələr
 
 - **Ən çox gəlir:** Salad (17 320). Ən çox satılan məhsul (say): Coffee (3 536 ədəd), amma gəliri aşağıdır, çünki qiyməti ucuzdur.
